@@ -6,6 +6,8 @@ Each supported UniApply city landing page was opened individually in alphabetica
 
 Result: 38 city pages audited, 3,739 unique area/locality links imported, 0 city pages left unread.
 
+The city homepage discovery sections were also rescanned on 2026-08-30. The generated dataset contains 119 popularity-ranked area cards, 268 popular-locality cards, and 373 most-viewed school references across all 38 cities. Run `scripts/scrape-uniapply-homepage-discovery.mjs` to refresh this data.
+
 | City | Reference page | Areas imported | Result |
 | --- | --- | ---: | --- |
 | Ahmednagar | [/ahmednagar/](https://www.uniapply.com/ahmednagar/) | 1 | Imported |
@@ -50,6 +52,5 @@ Result: 38 city pages audited, 3,739 unique area/locality links imported, 0 city
 ## Exceptions and retries
 
 - Delhi and Dehradun timed out during the first pass and succeeded on a focused retry.
-- Aurangabad loaded successfully, but its city landing page published no matching area/locality links at audit time. DekhoSchools shows this condition explicitly instead of inventing localities.
+- Aurangabad published no detailed area-directory links at audit time. Its homepage did publish one city-wide popular-area card and ten most-viewed schools, which are now shown without inventing a detailed locality directory.
 - No configured city key was missing from the imported dataset, and no unexpected city key was added.
-

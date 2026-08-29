@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronUp,
   Eye,
+  ExternalLink,
   GraduationCap,
   MapPin,
   Search,
@@ -19,6 +20,7 @@ import {
 import { SchoolCard } from "@/components/schools/SchoolCard";
 import { SchoolPage } from "@/components/schools/SchoolShell";
 import { boards, getCity, getSchoolsForCity } from "@/data/schools";
+import { cityHomepageDiscovery, type ReferencedSchool } from "@/data/cityHomepageDiscovery";
 import studentsHero from "@/assets/north-indian-students-group.jpg";
 
 const schoolCategories = [
@@ -35,6 +37,7 @@ export default function SchoolHome() {
   const { citySlug } = useParams<{ citySlug?: string }>();
   const city = getCity(citySlug);
   const citySchools = useMemo(() => getSchoolsForCity(city), [city]);
+  const discovery = cityHomepageDiscovery[city.slug] ?? { popularAreas: [], popularLocalities: [], mostViewedSchools: [] };
   const cityBase = `/${city.slug}`;
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<(typeof schoolCategories)[number]["title"]>("Day School");
@@ -45,12 +48,10 @@ export default function SchoolHome() {
     setShowAllLocalities(false);
   }, [city.name]);
 
-  const mostViewedSchools = useMemo(
-    () => [...citySchools].sort((a, b) => b.reviews - a.reviews).slice(0, 4),
-    [citySchools],
-  );
-  const popularAreas = city.localities.slice(0, 8);
-  const popularLocalities = city.localities.slice(8, 24);
+  const fallbackMostViewedSchools = useMemo(() => [...citySchools].sort((a, b) => b.reviews - a.reviews).slice(0, 4), [citySchools]);
+  const popularAreas = discovery.popularAreas.length ? discovery.popularAreas : city.localities.slice(0, 8);
+  const popularLocalities = discovery.popularLocalities;
+  const locationCount = city.localities.length || popularAreas.length + popularLocalities.length;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -78,7 +79,7 @@ export default function SchoolHome() {
                   <button className="h-14 rounded-xl bg-[#ed5d2b] px-7 font-extrabold text-white shadow-lg shadow-orange-200 hover:bg-[#d94e20]">Search schools</button>
                 </div>
               </form>
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-slate-600"><span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600" /> Verified information</span><span className="flex items-center gap-2"><BookOpenCheck className="h-4 w-4 text-blue-600" /> {city.schoolCount.toLocaleString("en-IN")} schools</span><span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#ed5d2b]" /> {city.localities.length.toLocaleString("en-IN")} localities</span></div>
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-slate-600"><span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600" /> Verified information</span><span className="flex items-center gap-2"><BookOpenCheck className="h-4 w-4 text-blue-600" /> {city.schoolCount.toLocaleString("en-IN")} schools</span><span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#ed5d2b]" /> {locationCount.toLocaleString("en-IN")} locations</span></div>
             </div>
             <div className="relative hidden lg:block">
               <div className="absolute -left-10 top-10 z-10 rounded-2xl bg-white p-4 shadow-xl"><div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50"><ShieldCheck className="text-emerald-600" /></span><div><strong className="block text-sm">100% verified</strong><span className="text-xs text-slate-500">School information</span></div></div></div>
@@ -98,14 +99,14 @@ export default function SchoolHome() {
         <section id="popular-localities" className="bg-white py-16 scroll-mt-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading eyebrow="Search near home" title={`Popular areas and localities in ${city.name}`} />
-            {city.localities.length ? (
+            {popularAreas.length || popularLocalities.length || city.localities.length ? (
               <>
                 <div className="mt-8 grid gap-6 lg:grid-cols-2">
                   <LocationGroup title="Popular areas" items={popularAreas} citySlug={city.slug} icon={<MapPin className="h-5 w-5 text-[#ed5d2b]" />} />
-                  <LocationGroup title="Popular localities" items={popularLocalities} citySlug={city.slug} icon={<Building2 className="h-5 w-5 text-blue-600" />} emptyText="More locality links will be added as they become available." />
+                  <LocationGroup title="Popular localities" items={popularLocalities} citySlug={city.slug} icon={<Building2 className="h-5 w-5 text-blue-600" />} emptyText={`The reference page does not publish a separate popular-locality list for ${city.name}.`} />
                 </div>
                 {showAllLocalities && <div className="mt-6 rounded-3xl border border-slate-200 bg-slate-50 p-6"><h3 className="text-xl font-black text-[#10243f]">All localities in {city.name}</h3><div className="mt-5 flex flex-wrap gap-2">{city.localities.map(locality => <LocalityLink key={locality} citySlug={city.slug} locality={locality} />)}</div></div>}
-                <button onClick={() => setShowAllLocalities(value => !value)} className="mx-auto mt-7 flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-700 hover:border-orange-300 hover:text-[#ed5d2b]">{showAllLocalities ? "Hide all localities" : `View all ${city.localities.length.toLocaleString("en-IN")} localities`}{showAllLocalities ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</button>
+                {city.localities.length > 0 && <button onClick={() => setShowAllLocalities(value => !value)} className="mx-auto mt-7 flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-700 hover:border-orange-300 hover:text-[#ed5d2b]">{showAllLocalities ? "Hide all localities" : `View all ${city.localities.length.toLocaleString("en-IN")} localities`}{showAllLocalities ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</button>}
               </>
             ) : <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center"><MapPin className="mx-auto h-9 w-9 text-slate-400" /><h3 className="mt-4 text-xl font-black text-[#10243f]">Locality information is being verified</h3><p className="mx-auto mt-2 max-w-xl text-slate-500">The reference page does not currently publish area or locality links for {city.name}. Browse all schools while this city data is completed.</p><Link to={`${cityBase}/schools`} className="mt-5 inline-flex items-center gap-2 font-extrabold text-[#ed5d2b]">View schools in {city.name}<ArrowRight className="h-4 w-4" /></Link></div>}
           </div>
@@ -121,8 +122,8 @@ export default function SchoolHome() {
         <section id="most-viewed-schools" className="bg-white py-16 scroll-mt-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading eyebrow="What parents are viewing" title={`Most viewed schools in ${city.name}`} action={<Link to={`${cityBase}/schools?sort=rating`} className="flex items-center gap-1 text-sm font-extrabold text-[#ed5d2b]">See all schools <ArrowRight className="h-4 w-4" /></Link>} />
-            <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-slate-500"><Eye className="h-4 w-4" /> Based on parent interest and review activity</div>
-            <div className="mt-8 grid gap-6 lg:grid-cols-2">{mostViewedSchools.map(school => <SchoolCard key={school.slug} school={school} compact />)}</div>
+            <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-slate-500"><Eye className="h-4 w-4" /> Popularity-ranked schools from the latest city homepage audit</div>
+            {discovery.mostViewedSchools.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{discovery.mostViewedSchools.slice(0, 4).map(school => <ReferencedSchoolCard key={school.sourceUrl} school={school} cityName={city.name} />)}</div> : <div className="mt-8 grid gap-6 lg:grid-cols-2">{fallbackMostViewedSchools.map(school => <SchoolCard key={school.slug} school={school} compact />)}</div>}
           </div>
         </section>
 
@@ -156,6 +157,13 @@ function LocationGroup({ title, items, citySlug, icon, emptyText }: { title: str
 
 function LocalityLink({ citySlug, locality }: { citySlug: string; locality: string }) {
   return <Link to={`/${citySlug}/schools?locality=${encodeURIComponent(locality)}`} className="rounded-full border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:border-orange-300 hover:bg-orange-50 hover:text-[#ed5d2b]">{locality}</Link>;
+}
+
+function ReferencedSchoolCard({ school, cityName }: { school: ReferencedSchool; cityName: string }) {
+  const withoutCity = school.name.endsWith(`, ${cityName}`) ? school.name.slice(0, -(cityName.length + 2)) : school.name;
+  const [name, ...locationParts] = withoutCity.split(", ");
+  const location = locationParts.join(", ") || cityName;
+  return <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-xl"><div className="relative h-44 overflow-hidden bg-slate-100"><img src={school.image} onError={event => { event.currentTarget.src = studentsHero; }} alt={`${name} campus`} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><span className="absolute left-3 top-3 rounded-full bg-[#10243f]/90 px-3 py-1 text-xs font-extrabold text-white">Most viewed</span></div><div className="p-5"><h3 className="text-lg font-black leading-snug text-[#10243f]">{name}</h3><p className="mt-2 flex items-start gap-1.5 text-sm text-slate-500"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#ed5d2b]" /> {location}, {cityName}</p><a href={school.sourceUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-sm font-extrabold text-[#ed5d2b]">View reference profile <ExternalLink className="h-4 w-4" /></a></div></article>;
 }
 
 function ExploreGroup({ title, citySlug, parameter, items }: { title: string; citySlug: string; parameter: string; items: readonly string[] }) {
