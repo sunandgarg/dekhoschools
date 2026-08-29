@@ -18,6 +18,7 @@ import { lazyRetry } from "@/lib/lazyRetry";
 import { ChunkErrorBoundary } from "@/components/ChunkErrorBoundary";
 import { useLocation } from "react-router-dom";
 import { SITE_URL } from "@/lib/constant";
+import { isSchoolExperiencePath } from "@/data/schools";
 
 const CompareFloatingBar = lazyRetry(() => import("@/components/CompareFloatingBar").then((module) => ({ default: module.CompareFloatingBar })), "CompareFloatingBar");
 const LockTargetFloatingPromo = lazyRetry(() => import("@/components/LockTargetFloatingPromo").then((module) => ({ default: module.LockTargetFloatingPromo })), "LockTargetFloatingPromo");
@@ -33,7 +34,7 @@ const IntentTrackingProvider = lazyRetry(() => import("@/components/IntentTracki
 
 function GlobalWhatsApp() {
   const { pathname } = useLocation();
-  if (pathname.startsWith("/admin")) return null;
+  if (isSchoolExperiencePath(pathname) || pathname.startsWith("/admin")) return null;
   return <WhatsAppButton />;
 }
 
@@ -41,14 +42,20 @@ function GlobalDiya() {
   const { pathname } = useLocation();
   const isNews = pathname === "/news" || pathname.startsWith("/news/") || pathname === "/articles" || pathname.startsWith("/articles/");
   const isUpgradeYourself = pathname === "/premium-programs" || pathname.startsWith("/premium-programs/");
-  if (pathname.startsWith("/admin") || pathname.startsWith("/auth") || isNews || isUpgradeYourself) return null;
+  if (isSchoolExperiencePath(pathname) || pathname.startsWith("/admin") || pathname.startsWith("/auth") || isNews || isUpgradeYourself) return null;
   return <FloatingBot />;
 }
 
 function GlobalMobileNavigation() {
   const { pathname } = useLocation();
-  if (pathname.startsWith("/admin") || pathname.startsWith("/lp") || pathname.startsWith("/landing/")) return null;
+  if (isSchoolExperiencePath(pathname) || pathname.startsWith("/admin") || pathname.startsWith("/lp") || pathname.startsWith("/landing/")) return null;
   return <HomeMobileBottomNav />;
+}
+
+function GlobalTopAd() {
+  const { pathname } = useLocation();
+  if (isSchoolExperiencePath(pathname)) return null;
+  return <GlobalInternalAds area="top" />;
 }
 
 function RouteSeoPolicy() {
@@ -77,6 +84,7 @@ function RouteSeoPolicy() {
 
 function DeferredGlobalUi() {
   const [ready, setReady] = useState(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     let timer = 0;
@@ -96,7 +104,7 @@ function DeferredGlobalUi() {
     };
   }, []);
 
-  if (!ready) return null;
+  if (!ready || isSchoolExperiencePath(pathname)) return null;
   return (
     <Suspense fallback={null}>
       <DeploymentUpdateCoordinator />
@@ -115,6 +123,12 @@ function DeferredGlobalUi() {
 }
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+
+const SchoolHome = lazyRetry(() => import("./pages/SchoolHome"), "SchoolHome");
+const SchoolCities = lazyRetry(() => import("./pages/SchoolCities"), "SchoolCities");
+const SchoolListing = lazyRetry(() => import("./pages/SchoolListing"), "SchoolListing");
+const SchoolDetail = lazyRetry(() => import("./pages/SchoolDetail"), "SchoolDetail");
+const SchoolCompare = lazyRetry(() => import("./pages/SchoolCompare"), "SchoolCompare");
 
 const AllColleges = lazyRetry(() => import("./pages/AllColleges"), "AllColleges");
 const ComparePage = lazyRetry(() => import("./pages/ComparePage"), "compare");
@@ -318,9 +332,17 @@ const App = () => (
             <ChunkErrorBoundary>
             <Suspense fallback={<PageLoader />}>
             <RouteSeoPolicy />
-            <GlobalInternalAds area="top" />
+            <GlobalTopAd />
             <Routes>
-              <Route path="/" element={<Index />} />
+              <Route path="/" element={<SchoolCities />} />
+              <Route path="/schools" element={<Navigate to="/chennai/schools" replace />} />
+              <Route path="/schools/compare" element={<Navigate to="/chennai/schools/compare" replace />} />
+              <Route path="/school/:slug" element={<Navigate to="/chennai/schools" replace />} />
+              <Route path="/campus" element={<Index />} />
+              <Route path="/:citySlug/schools/compare" element={<SchoolCompare />} />
+              <Route path="/:citySlug/schools" element={<SchoolListing />} />
+              <Route path="/:citySlug/school/:slug" element={<SchoolDetail />} />
+              <Route path="/:citySlug" element={<SchoolHome />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/colleges" element={<AllColleges />} />
               <Route path="/colleges/:slug" element={<CollegeRoute />} />
