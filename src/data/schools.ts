@@ -1,3 +1,5 @@
+import { cityAreas } from "@/data/cityAreas";
+
 export type School = {
   slug: string;
   name: string;
@@ -204,7 +206,7 @@ export const cities: SchoolCity[] = citySeed.map(([slug, name, state, schoolCoun
   name,
   state,
   schoolCount,
-  localities: cityLocalities,
+  localities: cityAreas[slug] ?? cityLocalities,
   image: cityImages[index % cityImages.length],
 }));
 
@@ -219,11 +221,12 @@ const schoolNamePrefixes = ["Greenfield International", "Orchid Valley", "Sunris
 
 export function getSchoolsForCity(cityOrSlug?: SchoolCity | string): School[] {
   const city = typeof cityOrSlug === "string" ? getCity(cityOrSlug) : cityOrSlug || defaultCity;
+  const schoolLocalities = city.localities.length ? city.localities : [city.name];
   return schools.map((school, index) => ({
     ...school,
     slug: `${school.slug.replace(/-(adyar|velachery|anna-nagar|omr|ecr|tambaram)$/, "")}-${city.slug}`,
     name: `${schoolNamePrefixes[index]} School`,
-    locality: city.localities[index % city.localities.length],
+    locality: schoolLocalities[index % schoolLocalities.length],
     city: city.name,
     citySlug: city.slug,
   }));
