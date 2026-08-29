@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import { ChevronDown, Heart, MapPin, Menu, Search, UserRound, X } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
 import { cities, getCity } from "@/data/schools";
 
-export function SchoolLogo() {
+export function SchoolLogo({ inverse = false }: { inverse?: boolean }) {
   return (
     <Link to="/" className="flex items-center gap-2" aria-label="DekhoSchools home">
       <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#ed5d2b] text-lg font-black text-white shadow-sm">D</span>
-      <span className="text-xl font-black tracking-tight text-slate-950">dekho<span className="text-[#ed5d2b]">Schools</span></span>
+      <span className={`text-xl font-black tracking-tight ${inverse ? "text-white" : "text-slate-950"}`}>dekho<span className="text-[#ed5d2b]">Schools</span></span>
     </Link>
   );
 }
@@ -57,17 +56,46 @@ export function SchoolHeader() {
 export function SchoolFooter() {
   const { citySlug } = useParams<{ citySlug?: string }>();
   const city = getCity(citySlug);
+  const cityBase = `/${city.slug}`;
+  const footerGroups = [
+    {
+      title: "Explore",
+      items: [
+        [`Schools in ${city.name}`, `${cityBase}/schools`],
+        ["CBSE Schools", `${cityBase}/schools?board=CBSE`],
+        ["ICSE Schools", `${cityBase}/schools?board=ICSE`],
+        ["Boarding Schools", `${cityBase}/schools?type=Boarding%20School`],
+        ["Play Schools", `${cityBase}/schools?type=Play%20School`],
+      ],
+    },
+    {
+      title: "For parents",
+      items: [
+        ["Admission tracker", `${cityBase}/schools?admission=open`],
+        ["Compare schools", `${cityBase}/schools/compare`],
+        ["Nursery admissions", `${cityBase}/schools?grade=Nursery`],
+        ["Most viewed schools", `${cityBase}#most-viewed-schools`],
+        ["Schools by locality", `${cityBase}#popular-localities`],
+      ],
+    },
+    {
+      title: "School categories",
+      items: [
+        ["Day Schools", `${cityBase}/schools?type=Day%20School`],
+        ["Boarding Schools", `${cityBase}/schools?type=Boarding%20School`],
+        ["Day Boarding Schools", `${cityBase}/schools?type=Day%20Boarding%20School`],
+        ["Play Schools", `${cityBase}/schools?type=Play%20School`],
+        ["All school boards", `${cityBase}/schools`],
+      ],
+    },
+  ];
   return (
     <footer className="mt-16 bg-[#10243f] text-slate-300">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
-        <div className="md:col-span-1"><SchoolLogo /><p className="mt-4 text-sm leading-6 text-slate-400">Helping parents discover, compare and connect with the right school for their child.</p></div>
-        {[
-          ["Explore", `Schools in ${city.name}`, "CBSE Schools", "ICSE Schools", "Play Schools"],
-          ["For parents", "Admission tracker", "Compare schools", "Age eligibility", "School reviews"],
-          ["Company", "About us", "Contact", "Privacy", "Terms"],
-        ].map(([title, ...items]) => <div key={title}><h3 className="font-extrabold text-white">{title}</h3><ul className="mt-4 space-y-3 text-sm">{items.map(item => <li key={item}><a href="#" className="hover:text-white">{item}</a></li>)}</ul></div>)}
+        <div className="md:col-span-1"><SchoolLogo inverse /><p className="mt-4 text-sm leading-6 text-slate-400">Helping parents discover, compare and connect with the right school for their child.</p><p className="mt-5 flex items-center gap-2 text-sm font-bold text-slate-300"><MapPin className="h-4 w-4 text-[#ed5d2b]" /> Exploring {city.name}, {city.state}</p></div>
+        {footerGroups.map(group => <div key={group.title}><h3 className="font-extrabold text-white">{group.title}</h3><ul className="mt-4 space-y-3 text-sm">{group.items.map(([label, href]) => <li key={label}><Link to={href} className="hover:text-white">{label}</Link></li>)}</ul></div>)}
       </div>
-      <div className="mx-auto max-w-7xl border-t border-white/10 px-4 py-8 sm:px-6 lg:px-8"><h3 className="text-sm font-extrabold uppercase tracking-wider text-white">Cities</h3><div className="mt-4 flex flex-wrap gap-x-5 gap-y-3">{cities.map(item => <Link key={item.slug} to={`/${item.slug}`} className="text-sm text-slate-400 hover:text-white">{item.name}</Link>)}</div></div>
+      <div className="mx-auto max-w-7xl border-t border-white/10 px-4 py-8 sm:px-6 lg:px-8"><h3 className="text-sm font-extrabold uppercase tracking-wider text-white">Explore schools by city</h3><div className="mt-4 flex flex-wrap gap-x-5 gap-y-3">{cities.map(item => <Link key={item.slug} to={`/${item.slug}`} className={`text-sm hover:text-white ${item.slug === city.slug ? "font-extrabold text-orange-300" : "text-slate-400"}`}>{item.name}</Link>)}</div></div>
       <div className="border-t border-white/10 py-5 text-center text-xs text-slate-500">© 2026 DekhoSchools. Built for better school decisions.</div>
     </footer>
   );

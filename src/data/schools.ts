@@ -7,7 +7,7 @@ export type School = {
   city: string;
   citySlug?: string;
   board: string;
-  type: "Day School" | "Day Boarding" | "Play School";
+  type: "Day School" | "Boarding School" | "Day Boarding School" | "Play School";
   classes: string;
   monthlyFee: number;
   rating: number;
@@ -69,7 +69,7 @@ export const schools: School[] = [
     locality: "Anna Nagar",
     city: "Chennai",
     board: "ICSE",
-    type: "Day Boarding",
+    type: "Day Boarding School",
     classes: "LKG - Class 12",
     monthlyFee: 8900,
     rating: 4.7,
@@ -109,7 +109,7 @@ export const schools: School[] = [
     locality: "ECR",
     city: "Chennai",
     board: "IB",
-    type: "Day School",
+    type: "Boarding School",
     classes: "Nursery - Class 12",
     monthlyFee: 18500,
     rating: 4.7,
@@ -233,6 +233,6 @@ export function getSchoolsForCity(cityOrSlug?: SchoolCity | string): School[] {
 }
 
 export const localities = ["Adyar", "Anna Nagar", "ECR", "OMR", "Tambaram", "Velachery"];
-export const boards = ["CBSE", "ICSE", "IB", "State Board", "Montessori"];
+export const boards = ["CBSE", "ICSE", "IB", "IGCSE", "Cambridge", "State Board", "Montessori"];
 
 export const formatFee = (fee: number) => `₹${fee.toLocaleString("en-IN")}`;
