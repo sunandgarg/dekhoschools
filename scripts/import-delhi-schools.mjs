@@ -1,8 +1,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const projectRoot = resolve(import.meta.dirname, "..");
-const baseUrl = "https://www.uniapply.com/schools";
+const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const sourceOrigin = process.env.SCHOOL_ATLAS_SOURCE_ORIGIN?.replace(/\/$/, "");
+if (!sourceOrigin) throw new Error("SCHOOL_ATLAS_SOURCE_ORIGIN is required.");
+const baseUrl = `${sourceOrigin}/schools`;
 const cityName = "Delhi";
 const citySlug = "delhi";
 const listingPaths = {
@@ -51,7 +54,7 @@ function parseFee(value) {
 function parseCards(html) {
   const cards = html.match(/<section class="item-list[\s\S]*?<\/section>/g) ?? [];
   return cards.map((card) => {
-    const profileMatch = card.match(/<a class="h4 text-blue m-0" href="https:\/\/www\.uniapply\.com\/school\/([^/]+)\/" title="([^"]+)"/);
+    const profileMatch = card.match(/<a class="h4 text-blue m-0" href="(?:https?:\/\/[^"/]+)?\/school\/([^/]+)\/" title="([^"]+)"/);
     if (!profileMatch) return null;
     const [, slug, rawName] = profileMatch;
     const classes = capture(card, /Classes Offered<\/span>\s*<span class="item-val font-weight-semibold">([\s\S]*?)<\/span>/);

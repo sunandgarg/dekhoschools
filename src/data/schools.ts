@@ -1,5 +1,27 @@
 import { cityAreas } from "@/data/cityAreas";
 
+export type SchoolAtlasFeeComponent = { name: string; amount: number; currency: string; frequency: string };
+export type SchoolAtlasFeeClass = { grade: string; availability: string; validFrom: string | null; validThrough: string | null; components: SchoolAtlasFeeComponent[] };
+export type SchoolAtlasEligibility = { academicYear: string; grade: string; stream: string | null; fields: Record<string, string> };
+export type SchoolAtlasDetails = {
+  alternateName: string | null;
+  area: string;
+  address: { street: string | null; locality: string | null; region: string | null; postalCode: string | null; country: string | null };
+  geo: { latitude: number | null; longitude: number | null };
+  contact: { phones: string[]; email: string | null; officialWebsite: string | null };
+  keyStats: Record<string, string>;
+  academics: Record<string, string>;
+  facilities: { categories: Array<{ category: string; items: Array<{ name: string; status: "available" | "unavailable" | "unknown" }> }> };
+  fees: { academicYear: string | null; currency: string; classes: SchoolAtlasFeeClass[]; notes: string[] };
+  admission: { dateAccess: string; availableAcademicYears: string[]; availableGrades: string[]; requiredDocuments: string[]; eligibility: SchoolAtlasEligibility[] };
+  achievements: { awards: Array<{ category: string; achievement: string }>; achievers: Array<{ name: string; achievement: string }> };
+  results: Array<{ academicYear: string; text: string; tables: string[][][] }>;
+  insights: { following: number | null; shortlisted: number | null; visibleText: string | null };
+  editorial: Array<{ kind: "heading" | "paragraph" | "listItem"; text: string }>;
+  faqs: Array<{ question: string; answer: string }>;
+  media: { galleryImageCount: number; videoCount: number; hasVirtualTour: boolean };
+};
+
 export type School = {
   slug: string;
   name: string;
@@ -23,6 +45,7 @@ export type School = {
   interestCount?: number;
   admissionStatus?: string;
   imported?: boolean;
+  details?: SchoolAtlasDetails;
 };
 
 export const schools: School[] = [

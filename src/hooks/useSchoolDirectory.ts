@@ -4,6 +4,10 @@ import { getSchoolsForCity, type School, type SchoolCity } from "@/data/schools"
 type ImportedSchool = Pick<School, "slug" | "name" | "locality" | "city" | "citySlug" | "board" | "type" | "classes" | "monthlyFee" | "ratio" | "image" | "verified" | "admissionOpen"> & {
   admissionStatus: string;
   interestCount: number;
+  established?: number;
+  description?: string;
+  facilities?: string[];
+  details?: School["details"];
 };
 
 const importedCities = new Set(["delhi"]);
@@ -16,10 +20,10 @@ function normalizeImportedSchool(school: ImportedSchool, index: number): School 
     board: school.board === "State board" ? "State Board" : school.board,
     rating: 0,
     reviews: 0,
-    established: 0,
+    established: school.established || 0,
     accent: accents[index % accents.length],
-    description: `${school.name} is a ${school.type.toLowerCase()} in ${school.locality}, ${school.city}. Review its published classes, board, monthly fee and admission status, then contact the school for current details.`,
-    facilities: [],
+    description: school.description || `${school.name} is a ${school.type.toLowerCase()} in ${school.locality}, ${school.city}. Review its published classes, board, monthly fee and admission status, then contact the school for current details.`,
+    facilities: school.facilities || [],
     interestCount: school.interestCount,
     admissionStatus: school.admissionStatus,
     imported: true,

@@ -1,7 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const projectRoot = resolve(import.meta.dirname, "..");
+const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const sourceOrigin = process.env.SCHOOL_ATLAS_SOURCE_ORIGIN?.replace(/\/$/, "");
+if (!sourceOrigin) throw new Error("SCHOOL_ATLAS_SOURCE_ORIGIN is required.");
 const schoolsSource = await readFile(resolve(projectRoot, "src/data/schools.ts"), "utf8");
 const citySeedSource = schoolsSource.slice(schoolsSource.indexOf("const citySeed"), schoolsSource.indexOf("const cityImages"));
 const cities = [...citySeedSource.matchAll(/^\s*\["([^"]+)",\s*"([^"]+)",\s*"[^"]+",\s*\d+,\s*\[/gm)].map(([, slug, name]) => ({ slug, name }));
@@ -34,7 +37,7 @@ const getSection = (html, id) => {
 };
 
 async function fetchCity({ slug, name }) {
-  const url = `https://www.uniapply.com/${slug}/`;
+  const url = `${sourceOrigin}/${slug}/`;
   let lastError;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
@@ -48,12 +51,12 @@ async function fetchCity({ slug, name }) {
       const popularAreas = unique([...popularAreaSection.matchAll(/<span class="ellipsis font-weight-semibold">([^<]+)<\/span>/g)].map(match => decode(match[1]))).slice(0, 8);
       const popularLocalities = unique([...popularLocalitySection.matchAll(/<h5 class="text-center mb-0">([^<]+)<\/h5>/g)].map(match => decode(match[1]))).slice(0, 8);
       const mostViewedSchools = unique(
-        [...mostViewedSection.matchAll(/<a href="(https:\/\/www\.uniapply\.com\/school\/[^"]+)"[^>]*>\s*<img[^>]*data-src="([^"]+)"[^>]*alt="([^"]+)"/g)]
+        [...mostViewedSection.matchAll(/<a href="(https?:\/\/[^"/]+\/school\/[^"]+)"[^>]*>\s*<img[^>]*data-src="([^"]+)"[^>]*alt="([^"]+)"/g)]
           .map(([, sourceUrl, image, schoolName]) => ({ name: decode(schoolName), image, sourceUrl })),
         item => item.sourceUrl.toLowerCase(),
       ).slice(0, 10);
 
-      return { slug, name, url, popularAreas, popularLocalities, mostViewedSchools };
+      return { slug, name, popularAreas, popularLocalities, mostViewedSchools };
     } catch (error) {
       lastError = error;
       await new Promise(resolveWait => setTimeout(resolveWait, attempt * 600));
