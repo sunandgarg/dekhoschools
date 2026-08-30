@@ -129,6 +129,7 @@ const SchoolCities = lazyRetry(() => import("./pages/SchoolCities"), "SchoolCiti
 const SchoolListing = lazyRetry(() => import("./pages/SchoolListing"), "SchoolListing");
 const SchoolDetail = lazyRetry(() => import("./pages/SchoolDetail"), "SchoolDetail");
 const SchoolCompare = lazyRetry(() => import("./pages/SchoolCompare"), "SchoolCompare");
+const SchoolAdmissionTracker = lazyRetry(() => import("./pages/SchoolAdmissionTracker"), "SchoolAdmissionTracker");
 
 const AllColleges = lazyRetry(() => import("./pages/AllColleges"), "AllColleges");
 const ComparePage = lazyRetry(() => import("./pages/ComparePage"), "compare");
@@ -340,6 +341,7 @@ const App = () => (
               <Route path="/school/:slug" element={<Navigate to="/chennai/schools" replace />} />
               <Route path="/campus" element={<Index />} />
               <Route path="/:citySlug/schools/compare" element={<SchoolCompare />} />
+              <Route path="/:citySlug/admission-tracker" element={<SchoolAdmissionTracker />} />
               <Route path="/:citySlug/schools" element={<SchoolListing />} />
               <Route path="/:citySlug/school/:slug" element={<SchoolDetail />} />
               <Route path="/:citySlug" element={<SchoolHome />} />

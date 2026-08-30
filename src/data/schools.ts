@@ -20,6 +20,9 @@ export type School = {
   admissionOpen?: boolean;
   description: string;
   facilities: string[];
+  interestCount?: number;
+  admissionStatus?: string;
+  imported?: boolean;
 };
 
 export const schools: School[] = [
@@ -155,7 +158,7 @@ export type SchoolCity = {
 
 const citySeed: Array<[string, string, string, number, string[]]> = [
   ["gurugram", "Gurugram", "Haryana", 642, ["DLF Phase 1", "Golf Course Road", "Palam Vihar", "Sector 49", "Sohna Road", "Sushant Lok"]],
-  ["delhi", "Delhi", "Delhi NCR", 1840, ["Central Delhi", "Dwarka", "East Delhi", "New Delhi", "Rohini", "South Delhi"]],
+  ["delhi", "Delhi", "Delhi NCR", 1798, ["Central Delhi", "Dwarka", "East Delhi", "New Delhi", "Rohini", "South Delhi"]],
   ["noida-gautam-budh-nagar", "Noida", "Uttar Pradesh", 516, ["Sector 50", "Sector 62", "Sector 93", "Sector 119", "Expressway", "Noida Extension"]],
   ["ghaziabad", "Ghaziabad", "Uttar Pradesh", 472, ["Crossings Republik", "Indirapuram", "Raj Nagar", "Vaishali", "Vasundhara", "Sahibabad"]],
   ["greater-noida-gautam-budh-nagar", "Greater Noida", "Uttar Pradesh", 286, ["Alpha 1", "Beta 2", "Knowledge Park", "Omega 1", "Techzone 4", "Yamuna Expressway"]],
@@ -233,6 +236,6 @@ export function getSchoolsForCity(cityOrSlug?: SchoolCity | string): School[] {
 }
 
 export const localities = ["Adyar", "Anna Nagar", "ECR", "OMR", "Tambaram", "Velachery"];
-export const boards = ["CBSE", "ICSE", "IB", "IGCSE", "Cambridge", "State Board", "Montessori"];
+export const boards = ["CBSE", "ICSE", "IB", "IGCSE", "Cambridge", "IEYC", "State Board", "Montessori"];
 
 export const formatFee = (fee: number) => `₹${fee.toLocaleString("en-IN")}`;

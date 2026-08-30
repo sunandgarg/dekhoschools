@@ -22,7 +22,7 @@ export function SchoolHeader() {
   const cityBase = `/${city.slug}`;
   const nav = [
     ["Explore Schools", `${cityBase}/schools`],
-    ["Admission Tracker", `${cityBase}/schools?admission=open`],
+    ["Admission Tracker", `${cityBase}/admission-tracker`],
     ["Compare Schools", `${cityBase}/schools/compare`],
   ];
 
@@ -35,12 +35,12 @@ export function SchoolHeader() {
           {nav.map(([label, href]) => (
             <NavLink key={label} to={href} className="text-sm font-bold text-slate-600 transition hover:text-[#ed5d2b]">{label}</NavLink>
           ))}
-          <button className="flex items-center gap-1 text-sm font-bold text-slate-600">Resources <ChevronDown className="h-4 w-4" /></button>
+          <Link to={`${cityBase}#school-tools`} className="flex items-center gap-1 text-sm font-bold text-slate-600 hover:text-[#ed5d2b]">Resources <ChevronDown className="h-4 w-4" /></Link>
         </nav>
         <div className="flex items-center gap-2">
           <Link to={`${cityBase}/schools`} aria-label="Search" className="grid h-10 w-10 place-items-center rounded-full text-slate-600 hover:bg-slate-100"><Search className="h-5 w-5" /></Link>
-          <button aria-label="Shortlisted schools" className="hidden h-10 w-10 place-items-center rounded-full text-slate-600 hover:bg-slate-100 sm:grid"><Heart className="h-5 w-5" /></button>
-          <button className="hidden items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm font-bold text-slate-800 sm:flex"><UserRound className="h-4 w-4" /> Sign in</button>
+          <Link to={`${cityBase}/admission-tracker`} aria-label="Shortlisted schools" className="hidden h-10 w-10 place-items-center rounded-full text-slate-600 hover:bg-slate-100 sm:grid"><Heart className="h-5 w-5" /></Link>
+          <Link to="/auth" className="hidden items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm font-bold text-slate-800 sm:flex"><UserRound className="h-4 w-4" /> Sign in</Link>
           <button onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-full lg:hidden" aria-label="Menu">{open ? <X /> : <Menu />}</button>
         </div>
       </div>
@@ -71,7 +71,7 @@ export function SchoolFooter() {
     {
       title: "For parents",
       items: [
-        ["Admission tracker", `${cityBase}/schools?admission=open`],
+        ["Admission tracker", `${cityBase}/admission-tracker`],
         ["Compare schools", `${cityBase}/schools/compare`],
         ["Nursery admissions", `${cityBase}/schools?grade=Nursery`],
         ["Most viewed schools", `${cityBase}#most-viewed-schools`],

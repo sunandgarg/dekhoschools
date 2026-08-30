@@ -72,14 +72,17 @@ for (let index = 0; index < cities.length; index += 4) {
 const discovery = Object.fromEntries(results.map(result => [result.slug, {
   popularAreas: result.popularAreas,
   popularLocalities: result.popularLocalities,
-  mostViewedSchools: result.mostViewedSchools,
+  mostViewedSchools: result.mostViewedSchools.map(school => ({
+    name: school.name,
+    image: school.image,
+    slug: school.sourceUrl.split("/").filter(Boolean).pop(),
+  })),
 }]));
 
 const auditDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-const generated = `// Generated from public UniApply city landing pages on ${auditDate}.\n` +
-  `// Run scripts/scrape-uniapply-homepage-discovery.mjs to refresh.\n` +
-  `export type ReferencedSchool = { name: string; image: string; sourceUrl: string };\n` +
-  `export type CityHomepageDiscovery = { popularAreas: string[]; popularLocalities: string[]; mostViewedSchools: ReferencedSchool[] };\n\n` +
+const generated = `// City homepage discovery data refreshed on ${auditDate}.\n` +
+  `export type FeaturedSchool = { name: string; image: string; slug: string };\n` +
+  `export type CityHomepageDiscovery = { popularAreas: string[]; popularLocalities: string[]; mostViewedSchools: FeaturedSchool[] };\n\n` +
   `export const cityHomepageDiscovery: Record<string, CityHomepageDiscovery> = ${JSON.stringify(discovery, null, 2)};\n`;
 
 await writeFile(resolve(projectRoot, "src/data/cityHomepageDiscovery.ts"), generated);

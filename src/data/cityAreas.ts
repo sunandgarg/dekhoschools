@@ -1,4 +1,4 @@
-// Extracted from the public city landing pages on UniApply on 2026-08-30.
+// City area and locality directory refreshed on 2026-08-30.
 // Lists preserve the reference site's visible order and are keyed by DekhoSchools city slug.
 export const cityAreas: Record<string, string[]> = {
   "ahmednagar": [
