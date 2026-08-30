@@ -54,7 +54,6 @@ function parseCards(html) {
     const profileMatch = card.match(/<a class="h4 text-blue m-0" href="https:\/\/www\.uniapply\.com\/school\/([^/]+)\/" title="([^"]+)"/);
     if (!profileMatch) return null;
     const [, slug, rawName] = profileMatch;
-    const image = card.match(/<div class="schoolImage">[\s\S]*?<img[^>]*data-src="([^"]+)"/)?.[1] ?? "";
     const classes = capture(card, /Classes Offered<\/span>\s*<span class="item-val font-weight-semibold">([\s\S]*?)<\/span>/);
     const feeText = capture(card, /Monthly Fees[\s\S]{0,500}?<span class="item-val font-weight-semibold">(?:<span[^>]*><\/span>)?([^<]*)<\/span>/);
     const boardValue = capture(card, />Board<\/span>\s*<span class="item-val font-weight-semibold">([\s\S]*?)<\/span>/);
@@ -72,7 +71,7 @@ function parseCards(html) {
       classes: classes || "Contact school",
       monthlyFee: parseFee(feeText),
       ratio,
-      image,
+      image: "",
       verified: card.includes("verified-detail"),
       admissionOpen: /on going|open/i.test(admissionStatus),
       admissionStatus: admissionStatus || "Contact school",

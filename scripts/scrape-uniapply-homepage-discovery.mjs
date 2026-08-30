@@ -74,14 +74,13 @@ const discovery = Object.fromEntries(results.map(result => [result.slug, {
   popularLocalities: result.popularLocalities,
   mostViewedSchools: result.mostViewedSchools.map(school => ({
     name: school.name,
-    image: school.image,
     slug: school.sourceUrl.split("/").filter(Boolean).pop(),
   })),
 }]));
 
 const auditDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 const generated = `// City homepage discovery data refreshed on ${auditDate}.\n` +
-  `export type FeaturedSchool = { name: string; image: string; slug: string };\n` +
+  `export type FeaturedSchool = { name: string; slug: string };\n` +
   `export type CityHomepageDiscovery = { popularAreas: string[]; popularLocalities: string[]; mostViewedSchools: FeaturedSchool[] };\n\n` +
   `export const cityHomepageDiscovery: Record<string, CityHomepageDiscovery> = ${JSON.stringify(discovery, null, 2)};\n`;
 

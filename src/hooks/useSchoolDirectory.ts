@@ -12,6 +12,7 @@ const accents = ["from-emerald-500 to-teal-700", "from-violet-500 to-indigo-700"
 function normalizeImportedSchool(school: ImportedSchool, index: number): School {
   return {
     ...school,
+    image: "",
     board: school.board === "State board" ? "State Board" : school.board,
     rating: 0,
     reviews: 0,

@@ -39,7 +39,7 @@ export const schools: School[] = [
     reviews: 126,
     ratio: "12:1",
     established: 2004,
-    image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80",
+    image: "",
     accent: "from-emerald-500 to-teal-700",
     verified: true,
     admissionOpen: true,
@@ -59,7 +59,7 @@ export const schools: School[] = [
     reviews: 94,
     ratio: "14:1",
     established: 2011,
-    image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1200&q=80",
+    image: "",
     accent: "from-violet-500 to-indigo-700",
     verified: true,
     admissionOpen: true,
@@ -79,7 +79,7 @@ export const schools: School[] = [
     reviews: 78,
     ratio: "15:1",
     established: 1998,
-    image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80",
+    image: "",
     accent: "from-amber-500 to-orange-700",
     verified: true,
     admissionOpen: false,
@@ -99,7 +99,7 @@ export const schools: School[] = [
     reviews: 52,
     ratio: "8:1",
     established: 2016,
-    image: "https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=1200&q=80",
+    image: "",
     accent: "from-pink-500 to-rose-700",
     verified: true,
     admissionOpen: true,
@@ -119,7 +119,7 @@ export const schools: School[] = [
     reviews: 61,
     ratio: "10:1",
     established: 2009,
-    image: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80",
+    image: "",
     accent: "from-sky-500 to-blue-700",
     admissionOpen: true,
     description: "An internationally minded learning community focused on inquiry, collaboration and confident communication.",
@@ -138,7 +138,7 @@ export const schools: School[] = [
     reviews: 112,
     ratio: "18:1",
     established: 1986,
-    image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1200&q=80",
+    image: "",
     accent: "from-cyan-500 to-slate-700",
     verified: true,
     admissionOpen: true,
@@ -197,12 +197,7 @@ const citySeed: Array<[string, string, string, number, string[]]> = [
   ["palghar", "Palghar", "Maharashtra", 154, ["Boisar", "Dahanu", "Manor", "Nalasopara", "Palghar West", "Vasai"]],
 ];
 
-const cityImages = [
-  "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1564981797816-1043664bf78d?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1200&q=85",
-];
+const cityImages = [""];
 
 export const cities: SchoolCity[] = citySeed.map(([slug, name, state, schoolCount, cityLocalities], index) => ({
   slug,
