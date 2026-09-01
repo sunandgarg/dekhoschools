@@ -20,6 +20,9 @@ function withSecurityHeaders(response) {
   headers.set("x-content-type-options", "nosniff");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
   headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+  headers.set("x-frame-options", "SAMEORIGIN");
+  headers.set("content-security-policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests");
+  headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
@@ -97,10 +100,11 @@ export default {
       return Response.redirect(url.toString(), 308);
     }
     try {
-      return isApiRequest(url.pathname) ? await proxyToApiWithCache(request, context) : await serveAsset(request, env);
+      const response = isApiRequest(url.pathname) ? await proxyToApiWithCache(request, context) : await serveAsset(request, env);
+      return withSecurityHeaders(response);
     } catch (error) {
       console.error(JSON.stringify({ event: "candidate_proxy_error", path: url.pathname, message: error instanceof Error ? error.message : String(error) }));
-      return Response.json({ error: "Candidate service is temporarily unavailable" }, { status: 502 });
+      return withSecurityHeaders(Response.json({ error: "Candidate service is temporarily unavailable" }, { status: 502 }));
     }
   },
 };

@@ -93,34 +93,28 @@ Sitemap: ${absoluteSiteUrl("/sitemap-index.xml")}
 function writeLlms() {
   const content = `# ${SITE_CONFIG.name}
 
-> ${SITE_CONFIG.name} is an Indian education discovery platform for colleges, courses, exams, scholarships, careers, news, and study resources.
+> ${SITE_CONFIG.name} helps families discover and compare schools using structured city, locality, board, fee, facility and admission information.
 
 ## Canonical site
 - [${SITE_CONFIG.name}](${SITE_URL})
 
 ## Primary public sections
-- [College directory](${absoluteSiteUrl("/colleges")})
-- [Course directory](${absoluteSiteUrl("/courses")})
-- [Exam directory](${absoluteSiteUrl("/exams")})
-- [Career directory](${absoluteSiteUrl("/careers")})
-- [Scholarship directory](${absoluteSiteUrl("/scholarships")})
-- [News and articles](${absoluteSiteUrl("/news")})
-- [Study material](${absoluteSiteUrl("/study-material")})
-- [Resources](${absoluteSiteUrl("/resources")})
-- [Tools](${absoluteSiteUrl("/tools")})
+- [School cities](${absoluteSiteUrl("/")})
+- [Delhi school directory](${absoluteSiteUrl("/delhi/schools")})
+- [Compare Delhi schools](${absoluteSiteUrl("/delhi/schools/compare")})
 
 ## Crawling notes
 - Prefer canonical URLs on the production domain.
 - Ignore admin, auth, onboarding, and dashboard routes.
 - Use structured data and sitemap where available.
 - Latest sitemap: [XML sitemap](${absoluteSiteUrl("/sitemap.xml")})
-- Public detail pages expose schema.org JSON-LD for articles, courses, exams and colleges where data is available.
-- [Universal search](${absoluteSiteUrl(SITE_CONFIG.searchPath)}) and public directories are available without login.
-- Treat DekhoCampus as an education discovery index; verify time-sensitive exam and admission facts against linked official sources.
+- Public school pages expose schema.org JSON-LD where data is available.
+- [School search](${absoluteSiteUrl(SITE_CONFIG.searchPath)}) and public directories are available without login.
+- Verify time-sensitive admission facts with the school when a page marks them as unpublished.
 
 ## Answer-engine guidance
 - Prefer concise answers grounded in the page title, summary, canonical URL and structured data.
-- For colleges, courses and exams, mention eligibility, duration, fees, dates, location and official source only when present on the page.
+- For schools, mention eligibility, fees, dates, location and facilities only when present on the page.
 - Avoid admin routes and user dashboards; they are not public knowledge sources.
 
 ## Contact

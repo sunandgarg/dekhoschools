@@ -1,3 +1,12 @@
+# Baseline browser protections for every static response.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
 # Content-hashed assets are safe to cache forever and remain inexpensive.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -5,4 +14,10 @@
 # The Worker applies this policy to HTML responses as well. Keeping the static
 # rule scoped avoids Cloudflare combining no-cache with immutable asset headers.
 /version.json
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/data/*
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+
+/*.html
   Cache-Control: no-cache, no-store, must-revalidate

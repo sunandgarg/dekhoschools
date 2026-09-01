@@ -33,8 +33,10 @@ jobs:
           SITEMAP_API_URL: https://aws-origin.dekhocampus.com
         run: |
           npm ci
-          npm test
-          npm run lint
+          npm --prefix backend ci
+          npm --prefix backend run prisma:generate
+          npm run check:production
+          npm --prefix backend test
           npm run build
           rm -f dist/_worker.js
           test ! -e dist/_worker.js

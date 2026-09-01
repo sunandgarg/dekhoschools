@@ -9,6 +9,7 @@ interface SEOProps {
   ogImage?: string;
   ogType?: string;
   twitterCard?: string;
+  robots?: string;
   jsonLd?: object | object[];
 }
 
@@ -21,6 +22,7 @@ export function SEO({
   ogImage,
   ogType = "website",
   twitterCard = "summary_large_image",
+  robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   jsonLd,
 }: SEOProps) {
   const jsonLdText = JSON.stringify(jsonLd ?? null);
@@ -54,7 +56,7 @@ export function SEO({
 
     if (description) setNameMeta("description", description);
     if (keywords) setNameMeta("keywords", keywords);
-    setNameMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+    setNameMeta("robots", robots);
 
     if (canonicalUrl) {
       let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
@@ -91,6 +93,6 @@ export function SEO({
       script.text = jsonLdText;
       document.head.appendChild(script);
     }
-  }, [title, description, keywords, canonical, ogImage, ogType, twitterCard, jsonLdText]);
+  }, [title, description, keywords, canonical, ogImage, ogType, twitterCard, robots, jsonLdText]);
   return null;
 }

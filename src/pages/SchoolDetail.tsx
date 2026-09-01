@@ -1,17 +1,23 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { BadgeCheck, BookOpen, CalendarDays, Check, Clock, ExternalLink, Eye, FileText, Heart, Mail, MapPin, Phone, School, Share2, Star, Trophy, Users, X } from "lucide-react";
 import { SchoolPage } from "@/components/schools/SchoolShell";
 import { formatFee, getCity } from "@/data/schools";
-import { useSchoolDirectory } from "@/hooks/useSchoolDirectory";
+import { useSchoolDirectory, useSchoolProfile } from "@/hooks/useSchoolDirectory";
 import { getShortlistedSchoolSlugs, toggleShortlistedSchool } from "@/utils/schoolShortlist";
 import schoolCampus from "@/assets/dekhoschools-school-campus.webp";
+import { SEO } from "@/components/SEO";
 
 export default function SchoolDetail() {
   const { slug, citySlug } = useParams();
   const city = getCity(citySlug);
   const { schools, loading, error } = useSchoolDirectory(city);
-  const school = schools.find(item => item.slug === slug);
+  const directorySchool = schools.find(item => item.slug === slug);
+  const { details: loadedDetails } = useSchoolProfile(directorySchool?.profilePath);
+  const school = useMemo(
+    () => directorySchool ? { ...directorySchool, details: loadedDetails || directorySchool.details } : undefined,
+    [directorySchool, loadedDetails],
+  );
   const [submitted, setSubmitted] = useState(false);
   const [saved, setSaved] = useState(false);
   const [shared, setShared] = useState(false);
@@ -55,8 +61,8 @@ export default function SchoolDetail() {
     const form = new FormData(event.currentTarget);
     const lead = { school: school?.name, city: city.name, parentName: form.get("parentName"), mobile: form.get("mobile"), grade: form.get("grade"), createdAt: new Date().toISOString() };
     try {
-      const current = JSON.parse(localStorage.getItem("dekhocampus_school_enquiries") || "[]");
-      localStorage.setItem("dekhocampus_school_enquiries", JSON.stringify([lead, ...(Array.isArray(current) ? current : [])].slice(0, 50)));
+      const current = JSON.parse(localStorage.getItem("school_atlas_enquiries") || "[]");
+      localStorage.setItem("school_atlas_enquiries", JSON.stringify([lead, ...(Array.isArray(current) ? current : [])].slice(0, 50)));
     } catch { /* The confirmation still works when browser storage is unavailable. */ }
     setSubmitted(true);
     event.currentTarget.reset();
@@ -69,8 +75,35 @@ export default function SchoolDetail() {
   const selectedFee = details?.fees.classes.find(item => item.grade === feeGrade) || details?.fees.classes[0];
   const selectedEligibility = details?.admission.eligibility.find(item => `${item.academicYear}|${item.grade}|${item.stream || ""}` === eligibilityKey) || details?.admission.eligibility[0];
   const fullAddress = details?.address.street ? [details.address.street, details.address.postalCode].filter(Boolean).join(", ") : `${school.locality}, ${school.city}`;
+  const canonicalPath = `/${city.slug}/school/${school.slug}`;
+  const schemas = [
+    {
+      "@context": "https://schema.org",
+      "@type": "School",
+      name: school.name,
+      alternateName: details?.alternateName || undefined,
+      description: school.description,
+      url: `https://dekhocampus.com${canonicalPath}`,
+      address: details?.address.street ? {
+        "@type": "PostalAddress",
+        streetAddress: details.address.street,
+        addressLocality: details.address.locality || school.locality,
+        addressRegion: details.address.region || city.name,
+        postalCode: details.address.postalCode || undefined,
+        addressCountry: details.address.country || "IN",
+      } : undefined,
+      telephone: details?.contact.phones[0] || undefined,
+      email: details?.contact.email || undefined,
+      sameAs: details?.contact.officialWebsite ? [details.contact.officialWebsite] : undefined,
+    },
+    ...(details?.faqs.length ? [{
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: details.faqs.map(faq => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })),
+    }] : []),
+  ];
 
-  return <SchoolPage><main>
+  return <SchoolPage><SEO title={`${school.name}, ${city.name}: Fees & Admission 2026-27 | DekhoSchools`} description={`${school.name} in ${school.locality}, ${city.name}. Review board, classes, published fees, admission eligibility, facilities and contact details.`} canonical={canonicalPath} jsonLd={schemas} /><main>
     <section className="relative h-72 overflow-hidden sm:h-[26rem]"><img src={schoolCampus} alt="Representative school campus" className="h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-[#10243f] via-[#10243f]/45 to-transparent" /><span className="absolute right-4 top-4 rounded-full bg-slate-950/60 px-3 py-1 text-[11px] font-bold text-white/90 backdrop-blur">Representative campus image</span><div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-7 text-white sm:px-6 lg:px-8"><nav className="mb-4 text-sm text-white/70"><Link to="/">Home</Link> / <Link to={`/${city.slug}`}>{city.name}</Link> / <Link to={`/${city.slug}/schools`}>Schools</Link> / {school.name}</nav><div className="flex flex-wrap items-end justify-between gap-4"><div>{school.verified && <div className="flex items-center gap-2 text-sm font-bold text-emerald-300"><BadgeCheck className="h-5 w-5" /> Verified school information</div>}<h1 className="mt-2 text-3xl font-black tracking-tight sm:text-5xl">{school.name}</h1>{details?.alternateName && <p className="mt-1 font-bold text-white/75">Also known as {details.alternateName}</p>}<p className="mt-2 flex max-w-3xl items-start gap-2 text-white/80"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {fullAddress}</p></div><div className="relative flex gap-2"><button onClick={toggleSaved} className="grid h-11 w-11 place-items-center rounded-xl border border-white/20 bg-white/15 backdrop-blur" aria-label={saved ? "Remove from shortlist" : "Save school"}><Heart className={saved ? "fill-[#ed5d2b] text-[#ed5d2b]" : ""} /></button><button onClick={shareSchool} className="grid h-11 w-11 place-items-center rounded-xl border border-white/20 bg-white/15 backdrop-blur" aria-label="Share school"><Share2 /></button>{shared && <span className="absolute right-0 top-12 whitespace-nowrap rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#10243f] shadow">Link copied</span>}</div></div></div></section>
     <div className="sticky top-16 z-30 border-b bg-white"><nav className="mx-auto flex max-w-7xl gap-7 overflow-auto px-4 py-4 text-sm font-extrabold text-slate-600 sm:px-6 lg:px-8">{[["overview", "Overview"], ["fees", "Fee structure"], ["admissions", "Admissions"], ["facilities", "Facilities"], ["contact", "Contact"], ["reviews", "Interest"], ["faqs", "FAQs"]].map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap hover:text-[#ed5d2b]">{label}</a>)}</nav></div>
     <div className="mx-auto grid max-w-7xl gap-7 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_350px] lg:px-8">

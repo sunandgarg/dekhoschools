@@ -1,4 +1,4 @@
-const compareKey = (citySlug: string) => `dekhocampus_school_compare_${citySlug}`;
+const compareKey = (citySlug: string) => `school_atlas_compare_${citySlug}`;
 
 export function getComparedSchoolSlugs(citySlug: string): string[] {
   try {

@@ -4,6 +4,7 @@ import { ArrowRight, Building2, Check, MapPin, Search, ShieldCheck, Sparkles } f
 import { SchoolLogo } from "@/components/schools/SchoolShell";
 import { cities } from "@/data/schools";
 import familyHero from "@/assets/dekhoschools-family-hero.webp";
+import { SEO } from "@/components/SEO";
 
 export default function SchoolCities() {
   const [query, setQuery] = useState("");
@@ -18,6 +19,7 @@ export default function SchoolCities() {
   };
 
   return <div className="min-h-screen bg-[#f6f8fb] text-slate-950">
+    <SEO title="Find and Compare Schools Across India | DekhoSchools" description="Explore school directories by city, compare boards, fees and facilities, and build a clearer admission shortlist." canonical="/" jsonLd={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "School directories across India", description: "Explore schools by city, locality, board, fees and facilities.", url: "https://dekhocampus.com/" }} />
     <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"><SchoolLogo /><Link to="/delhi/schools" className="inline-flex items-center gap-2 rounded-full bg-[#10243f] px-4 py-2.5 text-sm font-extrabold text-white">Explore schools <ArrowRight className="h-4 w-4" /></Link></div></header>
     <main>
       <section className="relative isolate overflow-hidden">
@@ -38,7 +40,7 @@ export default function SchoolCities() {
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-extrabold uppercase tracking-[.14em] text-[#d94e20]">Start close to home</p><h2 className="mt-2 text-3xl font-black tracking-tight text-[#10243f] sm:text-4xl">Explore schools by city</h2><p className="mt-3 text-slate-500">Choose your city to see formats, boards, neighbourhoods and popular schools.</p></div><span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-slate-500 shadow-sm">{matches.length} cities</span></div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{matches.map(city => <Link to={`/${city.slug}`} key={city.slug} className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,.04)] transition hover:-translate-y-1 hover:border-orange-200 hover:shadow-xl"><div className="flex items-start justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-50 text-[#d94e20]"><MapPin /></span><ArrowRight className="h-5 w-5 text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#ed5d2b]" /></div><h3 className="mt-6 text-xl font-black text-[#10243f]">{city.name}</h3><p className="mt-1 text-sm text-slate-500">{city.state}</p><p className="mt-5 text-sm font-extrabold text-[#d94e20]">{city.schoolCount.toLocaleString("en-IN")} schools to explore</p></Link>)}</div>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{matches.map(city => <Link to={`/${city.slug}`} key={city.slug} className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,.04)] transition hover:-translate-y-1 hover:border-orange-200 hover:shadow-xl"><div className="flex items-start justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-50 text-[#d94e20]"><MapPin /></span><ArrowRight className="h-5 w-5 text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#ed5d2b]" /></div><h3 className="mt-6 text-xl font-black text-[#10243f]">{city.name}</h3><p className="mt-1 text-sm text-slate-500">{city.state}</p><p className="mt-5 text-sm font-extrabold text-[#d94e20]">{city.directoryReady ? `${city.schoolCount.toLocaleString("en-IN")} schools to explore` : "City guide available · directory expanding"}</p></Link>)}</div>
         {!matches.length && <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center"><MapPin className="mx-auto h-8 w-8 text-slate-400" /><h3 className="mt-4 text-xl font-black text-[#10243f]">We could not find that city</h3><p className="mt-2 text-slate-500">Try a nearby major city or clear the search.</p></div>}
       </section>
     </main>

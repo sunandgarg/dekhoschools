@@ -45,130 +45,10 @@ export type School = {
   interestCount?: number;
   admissionStatus?: string;
   imported?: boolean;
+  profilePath?: string;
   details?: SchoolAtlasDetails;
 };
 
-export const schools: School[] = [
-  {
-    slug: "greenfield-international-school-adyar",
-    name: "Greenfield International School",
-    locality: "Adyar",
-    city: "Chennai",
-    board: "CBSE",
-    type: "Day School",
-    classes: "Nursery - Class 12",
-    monthlyFee: 10400,
-    rating: 4.8,
-    reviews: 126,
-    ratio: "12:1",
-    established: 2004,
-    image: "",
-    accent: "from-emerald-500 to-teal-700",
-    verified: true,
-    admissionOpen: true,
-    description: "A student-first international school combining strong academics with arts, sport and real-world learning in a safe, modern campus.",
-    facilities: ["Smart classrooms", "STEM lab", "Swimming pool", "Library", "Transport", "Infirmary"],
-  },
-  {
-    slug: "orchid-valley-school-velachery",
-    name: "Orchid Valley School",
-    locality: "Velachery",
-    city: "Chennai",
-    board: "CBSE",
-    type: "Day School",
-    classes: "Pre-Nursery - Class 12",
-    monthlyFee: 6200,
-    rating: 4.6,
-    reviews: 94,
-    ratio: "14:1",
-    established: 2011,
-    image: "",
-    accent: "from-violet-500 to-indigo-700",
-    verified: true,
-    admissionOpen: true,
-    description: "A vibrant CBSE school known for caring teachers, activity-based learning and a balanced programme for every age group.",
-    facilities: ["Robotics lab", "Auditorium", "Sports ground", "Library", "Cafeteria", "Transport"],
-  },
-  {
-    slug: "sunrise-public-school-anna-nagar",
-    name: "Sunrise Public School",
-    locality: "Anna Nagar",
-    city: "Chennai",
-    board: "ICSE",
-    type: "Day Boarding School",
-    classes: "LKG - Class 12",
-    monthlyFee: 8900,
-    rating: 4.7,
-    reviews: 78,
-    ratio: "15:1",
-    established: 1998,
-    image: "",
-    accent: "from-amber-500 to-orange-700",
-    verified: true,
-    admissionOpen: false,
-    description: "An established neighbourhood school with a rigorous curriculum, thoughtful mentoring and broad co-curricular opportunities.",
-    facilities: ["Science labs", "Music room", "Basketball court", "Library", "Day care", "Transport"],
-  },
-  {
-    slug: "little-explorers-montessori-omr",
-    name: "Little Explorers Montessori",
-    locality: "OMR",
-    city: "Chennai",
-    board: "Montessori",
-    type: "Play School",
-    classes: "Play Group - UKG",
-    monthlyFee: 4800,
-    rating: 4.9,
-    reviews: 52,
-    ratio: "8:1",
-    established: 2016,
-    image: "",
-    accent: "from-pink-500 to-rose-700",
-    verified: true,
-    admissionOpen: true,
-    description: "A warm early-years environment where children learn through discovery, movement and purposeful play.",
-    facilities: ["Sensory room", "Play area", "Art studio", "CCTV", "Meals", "Day care"],
-  },
-  {
-    slug: "heritage-global-academy-ecr",
-    name: "Heritage Global Academy",
-    locality: "ECR",
-    city: "Chennai",
-    board: "IB",
-    type: "Boarding School",
-    classes: "Nursery - Class 12",
-    monthlyFee: 18500,
-    rating: 4.7,
-    reviews: 61,
-    ratio: "10:1",
-    established: 2009,
-    image: "",
-    accent: "from-sky-500 to-blue-700",
-    admissionOpen: true,
-    description: "An internationally minded learning community focused on inquiry, collaboration and confident communication.",
-    facilities: ["Design lab", "Theatre", "Football field", "Library", "Counselling", "Transport"],
-  },
-  {
-    slug: "st-joseph-modern-school-tambaram",
-    name: "St. Joseph Modern School",
-    locality: "Tambaram",
-    city: "Chennai",
-    board: "State Board",
-    type: "Day School",
-    classes: "LKG - Class 12",
-    monthlyFee: 3900,
-    rating: 4.4,
-    reviews: 112,
-    ratio: "18:1",
-    established: 1986,
-    image: "",
-    accent: "from-cyan-500 to-slate-700",
-    verified: true,
-    admissionOpen: true,
-    description: "A value-led school delivering dependable academics and accessible education to generations of Chennai families.",
-    facilities: ["Computer lab", "Sports ground", "Library", "NCC", "Transport", "Infirmary"],
-  },
-];
 
 export type SchoolCity = {
   slug: string;
@@ -177,6 +57,7 @@ export type SchoolCity = {
   schoolCount: number;
   localities: string[];
   image: string;
+  directoryReady?: boolean;
 };
 
 const citySeed: Array<[string, string, string, number, string[]]> = [
@@ -229,31 +110,24 @@ export const cities: SchoolCity[] = citySeed.map(([slug, name, state, schoolCoun
   schoolCount,
   localities: cityAreas[slug] ?? cityLocalities,
   image: cityImages[index % cityImages.length],
+  directoryReady: slug === "delhi",
 }));
 
-export const defaultCity = cities.find(city => city.slug === "chennai")!;
+export const defaultCity = cities.find(city => city.slug === "delhi")!;
 export const getCity = (slug?: string) => cities.find(city => city.slug === slug) || defaultCity;
+export const isSchoolCitySlug = (slug?: string) => Boolean(slug && cities.some(city => city.slug === slug));
 export const isSchoolExperiencePath = (pathname: string) => {
   const firstSegment = pathname.split("/").filter(Boolean)[0];
   return pathname === "/" || pathname === "/schools" || pathname.startsWith("/schools/") || pathname.startsWith("/school/") || cities.some(city => city.slug === firstSegment);
 };
 
-const schoolNamePrefixes = ["Greenfield International", "Orchid Valley", "Sunrise Public", "Little Explorers", "Heritage Global", "St. Joseph Modern"];
-
 export function getSchoolsForCity(cityOrSlug?: SchoolCity | string): School[] {
-  const city = typeof cityOrSlug === "string" ? getCity(cityOrSlug) : cityOrSlug || defaultCity;
-  const schoolLocalities = city.localities.length ? city.localities : [city.name];
-  return schools.map((school, index) => ({
-    ...school,
-    slug: `${school.slug.replace(/-(adyar|velachery|anna-nagar|omr|ecr|tambaram)$/, "")}-${city.slug}`,
-    name: `${schoolNamePrefixes[index]} School`,
-    locality: schoolLocalities[index % schoolLocalities.length],
-    city: city.name,
-    citySlug: city.slug,
-  }));
+  void cityOrSlug;
+  // Non-imported cities expose discovery information only. Never manufacture
+  // school identities or statistics for a public directory.
+  return [];
 }
 
-export const localities = ["Adyar", "Anna Nagar", "ECR", "OMR", "Tambaram", "Velachery"];
 export const boards = ["CBSE", "ICSE", "IB", "IGCSE", "Cambridge", "IEYC", "State Board", "Montessori"];
 
 export const formatFee = (fee: number) => `₹${fee.toLocaleString("en-IN")}`;

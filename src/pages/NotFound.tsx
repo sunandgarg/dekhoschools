@@ -4,10 +4,10 @@ import { useSEO } from "@/hooks/useSEO";
 
 const NotFound = () => {
   const location = useLocation();
-  useSEO({ title: "Page Not Found", description: "The requested DekhoCampus page could not be found.", canonical: location.pathname });
+  useSEO({ title: "Page Not Found", description: "The requested school page could not be found.", canonical: location.pathname });
 
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    if (import.meta.env.DEV) console.info("404 route:", location.pathname);
     const robots = document.querySelector('meta[name="robots"]') || document.head.appendChild(document.createElement("meta"));
     robots.setAttribute("name", "robots");
     robots.setAttribute("content", "noindex, nofollow");

@@ -1,6 +1,6 @@
 const eventName = "dekhocampus:school-shortlist-changed";
 
-const storageKey = (citySlug: string) => `dekhocampus_school_shortlist_${citySlug}`;
+const storageKey = (citySlug: string) => `school_atlas_shortlist_${citySlug}`;
 
 export function getShortlistedSchoolSlugs(citySlug: string): string[] {
   try {

@@ -22,6 +22,7 @@ const sourceHost = new URL(sourceOrigin).hostname.toLowerCase();
 const sourceMarker = sourceHost.split(".").find(part => !["www", "com", "in", "org", "net"].includes(part)) || "";
 const outputDirectory = resolve(projectRoot, "public/data/school-atlas", citySlug);
 const outputFile = resolve(outputDirectory, `${areaSlug}.json`);
+const profileDirectory = resolve(projectRoot, "public/data/school-profiles", citySlug);
 const checkpointDirectory = resolve(projectRoot, "work/school-atlas", citySlug);
 const checkpointFile = resolve(checkpointDirectory, `${areaSlug}.checkpoint.json`);
 const cityDirectoryFile = resolve(projectRoot, "public/data/schools", `${citySlug}.json`);
@@ -505,7 +506,7 @@ async function updateCityDirectory(profiles) {
       established: integer(profile.keyStats.year_of_establishment) || 0,
       description: profile.editorial.find(block => block.kind === "paragraph")?.text || `${profile.name} is located in ${profile.locality}, ${profile.city}.`,
       facilities: profile.availableFacilities,
-      details: profile,
+      profilePath: `/data/school-profiles/${citySlug}/${profile.slug}.json`,
     };
   });
   await writeFile(cityDirectoryFile, `${JSON.stringify(merged)}\n`);
@@ -513,6 +514,7 @@ async function updateCityDirectory(profiles) {
 }
 
 await mkdir(outputDirectory, { recursive: true });
+await mkdir(profileDirectory, { recursive: true });
 await mkdir(checkpointDirectory, { recursive: true });
 
 const firstListing = await request(`/schools/schools-in-${areaSlug}/`);
@@ -562,6 +564,7 @@ for (const marker of forbidden) {
   if (serialized.toLowerCase().includes(marker.toLowerCase())) throw new Error(`Blocked source marker leaked into export: ${marker}`);
 }
 await writeFile(outputFile, serialized);
+await Promise.all(schools.map(profile => writeFile(resolve(profileDirectory, `${profile.slug}.json`), `${JSON.stringify(profile)}\n`)));
 const integration = await updateCityDirectory(schools);
 
 const summary = {

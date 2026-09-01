@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { hydrateBootstrap } from "@/lib/bootstrap";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -18,7 +18,7 @@ import { lazyRetry } from "@/lib/lazyRetry";
 import { ChunkErrorBoundary } from "@/components/ChunkErrorBoundary";
 import { useLocation } from "react-router-dom";
 import { SITE_URL } from "@/lib/constant";
-import { isSchoolExperiencePath } from "@/data/schools";
+import { isSchoolCitySlug, isSchoolExperiencePath } from "@/data/schools";
 
 const CompareFloatingBar = lazyRetry(() => import("@/components/CompareFloatingBar").then((module) => ({ default: module.CompareFloatingBar })), "CompareFloatingBar");
 const LockTargetFloatingPromo = lazyRetry(() => import("@/components/LockTargetFloatingPromo").then((module) => ({ default: module.LockTargetFloatingPromo })), "LockTargetFloatingPromo");
@@ -123,6 +123,16 @@ function DeferredGlobalUi() {
 }
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+
+function ValidSchoolCityRoute({ children }: { children: ReactNode }) {
+  const { citySlug } = useParams<{ citySlug?: string }>();
+  return isSchoolCitySlug(citySlug) ? children : <NotFound />;
+}
+
+function LegacySchoolRoute() {
+  const { slug = "" } = useParams<{ slug?: string }>();
+  return <Navigate to={slug ? `/delhi/school/${slug}` : "/delhi/schools"} replace />;
+}
 
 const SchoolHome = lazyRetry(() => import("./pages/SchoolHome"), "SchoolHome");
 const SchoolCities = lazyRetry(() => import("./pages/SchoolCities"), "SchoolCities");
@@ -336,15 +346,15 @@ const App = () => (
             <GlobalTopAd />
             <Routes>
               <Route path="/" element={<SchoolCities />} />
-              <Route path="/schools" element={<Navigate to="/chennai/schools" replace />} />
-              <Route path="/schools/compare" element={<Navigate to="/chennai/schools/compare" replace />} />
-              <Route path="/school/:slug" element={<Navigate to="/chennai/schools" replace />} />
+              <Route path="/schools" element={<Navigate to="/delhi/schools" replace />} />
+              <Route path="/schools/compare" element={<Navigate to="/delhi/schools/compare" replace />} />
+              <Route path="/school/:slug" element={<LegacySchoolRoute />} />
               <Route path="/campus" element={<Index />} />
-              <Route path="/:citySlug/schools/compare" element={<SchoolCompare />} />
-              <Route path="/:citySlug/admission-tracker" element={<SchoolAdmissionTracker />} />
-              <Route path="/:citySlug/schools" element={<SchoolListing />} />
-              <Route path="/:citySlug/school/:slug" element={<SchoolDetail />} />
-              <Route path="/:citySlug" element={<SchoolHome />} />
+              <Route path="/:citySlug/schools/compare" element={<ValidSchoolCityRoute><SchoolCompare /></ValidSchoolCityRoute>} />
+              <Route path="/:citySlug/admission-tracker" element={<ValidSchoolCityRoute><SchoolAdmissionTracker /></ValidSchoolCityRoute>} />
+              <Route path="/:citySlug/schools" element={<ValidSchoolCityRoute><SchoolListing /></ValidSchoolCityRoute>} />
+              <Route path="/:citySlug/school/:slug" element={<ValidSchoolCityRoute><SchoolDetail /></ValidSchoolCityRoute>} />
+              <Route path="/:citySlug" element={<ValidSchoolCityRoute><SchoolHome /></ValidSchoolCityRoute>} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/colleges" element={<AllColleges />} />
               <Route path="/colleges/:slug" element={<CollegeRoute />} />

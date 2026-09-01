@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+
 const SITE_URL = "https://dekhocampus.com";
+const SITE_NAME = "DekhoSchools";
 const API_URL = (process.env.API_URL || process.env.VITE_API_URL || "").replace(/\/$/, "");
 
 const PRIVATE_PREFIXES = ["/admin", "/dashboard", "/auth", "/onboarding", "/target-dashboard", "/my-targets"];
@@ -94,13 +97,43 @@ async function fetchRows(config, slug, limit = 1) {
 }
 
 function nav() {
-  return `<nav aria-label="Primary"><a href="${SITE_URL}/">Home</a><a href="${SITE_URL}/colleges">Colleges</a><a href="${SITE_URL}/courses">Courses</a><a href="${SITE_URL}/exams">Exams</a><a href="${SITE_URL}/scholarships">Scholarships</a><a href="${SITE_URL}/careers">Careers</a><a href="${SITE_URL}/news">News</a></nav>`;
+  return `<nav aria-label="Primary"><a href="${SITE_URL}/">School cities</a><a href="${SITE_URL}/delhi">Delhi</a><a href="${SITE_URL}/delhi/schools">Explore schools</a><a href="${SITE_URL}/delhi/schools/compare">Compare schools</a></nav>`;
 }
 
 function documentShell({ title, description, canonical, body, schema, image = "" }) {
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(plainText(description).slice(0, 320));
-  return `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle}</title><meta name="description" content="${safeDescription}"><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><link rel="canonical" href="${escapeHtml(canonical)}"><meta property="og:title" content="${safeTitle}"><meta property="og:description" content="${safeDescription}">${image ? `<meta property="og:image" content="${escapeHtml(image)}">` : ""}<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><style>body{max-width:1100px;margin:auto;padding:24px;font:16px/1.65 system-ui;color:#111827}nav{display:flex;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e5e7eb}a{color:#245bd7}h1{font-size:2.2rem;line-height:1.15}h2{margin-top:2rem}article{max-width:850px}.meta{color:#4b5563}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.card{padding:16px;border:1px solid #e5e7eb;border-radius:12px}.card a{font-weight:700}</style></head><body>${nav()}${body}<footer><p>DekhoCampus is an education discovery platform. Verify time-sensitive information against official sources.</p><a href="${SITE_URL}/legal/privacy-policy">Privacy</a> · <a href="${SITE_URL}/legal/terms-and-conditions">Terms</a></footer></body></html>`;
+  return `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle}</title><meta name="description" content="${safeDescription}"><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><link rel="canonical" href="${escapeHtml(canonical)}"><meta property="og:title" content="${safeTitle}"><meta property="og:description" content="${safeDescription}">${image ? `<meta property="og:image" content="${escapeHtml(image)}">` : ""}<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><style>body{max-width:1100px;margin:auto;padding:24px;font:16px/1.65 system-ui;color:#111827}nav{display:flex;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e5e7eb}a{color:#245bd7}h1{font-size:2.2rem;line-height:1.15}h2{margin-top:2rem}article{max-width:850px}.meta{color:#4b5563}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.card{padding:16px;border:1px solid #e5e7eb;border-radius:12px}.card a{font-weight:700}</style></head><body>${nav()}${body}<footer><p>${SITE_NAME} helps families compare schools. Verify time-sensitive admission information with the school when it is not published.</p><a href="${SITE_URL}/legal/privacy-policy">Privacy</a> · <a href="${SITE_URL}/legal/terms-and-conditions">Terms</a></footer></body></html>`;
+}
+
+let schoolDirectoryCache;
+function schoolDirectory() {
+  if (!schoolDirectoryCache) schoolDirectoryCache = JSON.parse(readFileSync(new URL("../public/data/schools/delhi.json", import.meta.url), "utf8"));
+  return schoolDirectoryCache;
+}
+
+function schoolCollectionPage(path = "/delhi/schools") {
+  const schools = schoolDirectory();
+  const canonical = `${SITE_URL}${path}`;
+  const cards = schools.slice(0, 120).map(school => `<article class="card"><a href="${SITE_URL}/delhi/school/${encodeURIComponent(school.slug)}">${escapeHtml(school.name)}</a><p>${escapeHtml([school.locality, school.board, school.type, school.classes].filter(Boolean).join(" · "))}</p></article>`).join("");
+  const description = `Browse ${schools.length.toLocaleString("en-IN")} schools in Delhi by locality, board, school format, fees and admission status.`;
+  const schema = { "@context": "https://schema.org", "@type": "CollectionPage", name: "Schools in Delhi", description, url: canonical };
+  return documentShell({ title: "Best Schools in Delhi with Fees 2026-27 | DekhoSchools", description, canonical, body: `<main><h1>Schools in Delhi</h1><p>${escapeHtml(description)}</p><section class="cards">${cards}</section></main>`, schema });
+}
+
+function schoolDetailPage(school) {
+  const canonical = `${SITE_URL}/delhi/school/${school.slug}`;
+  const description = plainText(school.description || `${school.name} is a ${school.type} in ${school.locality}, Delhi.`);
+  const facts = [["Locality", school.locality], ["Board", school.board], ["School type", school.type], ["Classes", school.classes], ["Published monthly fee", school.monthlyFee ? `₹${Number(school.monthlyFee).toLocaleString("en-IN")}` : "Contact school"], ["Admission status", school.admissionStatus || "Contact school"]];
+  const body = `<main><article><h1>${escapeHtml(school.name)}</h1><p class="meta">${escapeHtml([school.locality, school.board, school.type].filter(Boolean).join(" · "))}</p><p>${escapeHtml(description)}</p><section><h2>School information</h2>${facts.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`).join("")}</section><p><a href="${canonical}">View the interactive school profile</a></p></article></main>`;
+  const schema = { "@context": "https://schema.org", "@type": "School", name: school.name, description, url: canonical, address: { "@type": "PostalAddress", addressLocality: school.locality, addressRegion: "Delhi", addressCountry: "IN" } };
+  return documentShell({ title: `${school.name}, Delhi: Fees & Admission 2026-27 | DekhoSchools`, description, canonical, body, schema });
+}
+
+function schoolCitiesPage() {
+  const description = "Explore school guides by city and compare schools using clear locality, board, fee, facility and admission information.";
+  const body = `<main><h1>Find and compare schools across India</h1><p>${description}</p><section><h2>Delhi school directory</h2><p><a href="${SITE_URL}/delhi/schools">Browse ${schoolDirectory().length.toLocaleString("en-IN")} schools in Delhi</a></p></section></main>`;
+  return documentShell({ title: "Find and Compare Schools Across India | DekhoSchools", description, canonical: `${SITE_URL}/`, body, schema: { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: SITE_URL, potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/delhi/schools?q={search_term_string}`, "query-input": "required name=search_term_string" } } });
 }
 
 function detailPage(config, row, canonical) {
@@ -147,7 +180,13 @@ export default async function handler(request, response) {
   if (PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return response.status(404).setHeader("Cache-Control", "no-store").send("Not found");
   const send = (html, maxAge = 1800) => response.status(200).setHeader("Content-Type", "text/html; charset=utf-8").setHeader("Vercel-CDN-Cache-Control", `s-maxage=${maxAge}, stale-while-revalidate=86400`).send(html);
   try {
-    if (path === "/") return send(await homePage());
+    if (path === "/") return send(schoolCitiesPage());
+    if (path === "/schools" || path === "/delhi" || path === "/delhi/schools") return send(schoolCollectionPage(path === "/schools" ? "/delhi/schools" : path));
+    const schoolMatch = path.match(/^\/delhi\/school\/([^/]+)$/);
+    if (schoolMatch) {
+      const school = schoolDirectory().find(item => item.slug === decodeURIComponent(schoolMatch[1]));
+      if (school) return send(schoolDetailPage(school));
+    }
     const parts = path.split("/").filter(Boolean);
     const key = parts[0] === "articles" ? "news" : parts[0];
     const config = ENTITY_CONFIG[key];
@@ -157,9 +196,9 @@ export default async function handler(request, response) {
       if (rows[0]) return send(detailPage(config, rows[0], canonical));
     }
     if (config) return send(await directoryPage(config, key, canonical));
-    const title = parts.map((part) => part.replace(/-/g, " ")).join(" - ") || "DekhoCampus";
-    const body = `<main><h1>${escapeHtml(title)}</h1><p>Explore this public education resource on DekhoCampus.</p><p><a href="${SITE_URL}/colleges">Browse colleges</a>, <a href="${SITE_URL}/courses">courses</a>, <a href="${SITE_URL}/exams">exams</a> and <a href="${SITE_URL}/news">education news</a>.</p></main>`;
-    return send(documentShell({ title: `${title} | DekhoCampus`, description: `Explore ${title} on DekhoCampus.`, canonical, body, schema: { "@context": "https://schema.org", "@type": "WebPage", name: title, url: canonical } }), 3600);
+    const title = parts.map((part) => part.replace(/-/g, " ")).join(" - ") || SITE_NAME;
+    const body = `<main><h1>${escapeHtml(title)}</h1><p>Explore this public school resource on ${SITE_NAME}.</p><p><a href="${SITE_URL}/delhi/schools">Browse schools in Delhi</a> or <a href="${SITE_URL}/delhi/schools/compare">compare schools</a>.</p></main>`;
+    return send(documentShell({ title: `${title} | ${SITE_NAME}`, description: `Explore ${title} on ${SITE_NAME}.`, canonical, body, schema: { "@context": "https://schema.org", "@type": "WebPage", name: title, url: canonical } }), 3600);
   } catch {
     return response.status(503).setHeader("Cache-Control", "no-store").send("Crawler rendering is temporarily unavailable.");
   }

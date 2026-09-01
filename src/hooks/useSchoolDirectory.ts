@@ -7,10 +7,12 @@ type ImportedSchool = Pick<School, "slug" | "name" | "locality" | "city" | "city
   established?: number;
   description?: string;
   facilities?: string[];
+  profilePath?: string;
   details?: School["details"];
 };
 
 const importedCities = new Set(["delhi"]);
+const directoryCache = new Map<string, Promise<ImportedSchool[]>>();
 const accents = ["from-emerald-500 to-teal-700", "from-violet-500 to-indigo-700", "from-amber-500 to-orange-700", "from-sky-500 to-blue-700"];
 
 function normalizeImportedSchool(school: ImportedSchool, index: number): School {
@@ -47,11 +49,13 @@ export function useSchoolDirectory(city: SchoolCity) {
 
     setLoading(true);
     setError("");
-    fetch(`/data/schools/${city.slug}.json`)
+    const request = directoryCache.get(city.slug) || fetch(`/data/schools/${city.slug}.json`)
       .then(response => {
         if (!response.ok) throw new Error(`School directory returned ${response.status}`);
         return response.json() as Promise<ImportedSchool[]>;
-      })
+      });
+    directoryCache.set(city.slug, request);
+    request
       .then(records => {
         if (!cancelled) setSchools(records.map(normalizeImportedSchool));
       })
@@ -67,4 +71,29 @@ export function useSchoolDirectory(city: SchoolCity) {
   }, [city]);
 
   return { schools, loading, error, hasImportedDirectory };
+}
+
+export function useSchoolProfile(profilePath?: string) {
+  const [result, setResult] = useState<{ path?: string; details?: School["details"]; loading: boolean }>({ loading: false });
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!profilePath) {
+      setResult({ loading: false });
+      return () => { cancelled = true; };
+    }
+    setResult({ path: profilePath, loading: true });
+    fetch(profilePath)
+      .then(response => {
+        if (!response.ok) throw new Error(`School profile returned ${response.status}`);
+        return response.json() as Promise<School["details"]>;
+      })
+      .then(profile => { if (!cancelled) setResult({ path: profilePath, details: profile, loading: false }); })
+      .catch(() => { if (!cancelled) setResult({ path: profilePath, loading: false }); });
+    return () => { cancelled = true; };
+  }, [profilePath]);
+
+  return result.path === profilePath
+    ? { details: result.details, loading: result.loading }
+    : { details: undefined, loading: Boolean(profilePath) };
 }

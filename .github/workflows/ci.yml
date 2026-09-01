@@ -1,0 +1,41 @@
+name: Production readiness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-readiness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - name: Install locked dependencies
+        run: |
+          npm ci
+          npm --prefix backend ci
+          npm --prefix backend run prisma:generate
+      - name: Verify frontend and school data
+        run: npm run check:production
+      - name: Verify backend
+        run: npm --prefix backend test
+      - name: Build production assets
+        env:
+          SITEMAP_API_URL: none
+          SITEMAP_SEED_URL: none
+        run: npm run build

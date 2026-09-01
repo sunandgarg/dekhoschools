@@ -54,9 +54,8 @@ jobs:
           npm ci
           npm --prefix backend ci
           npm --prefix backend run prisma:generate
-          npm test
+          npm run check:production
           npm --prefix backend test
-          npm run lint
           npm run build
 
       - uses: aws-actions/configure-aws-credentials@v6

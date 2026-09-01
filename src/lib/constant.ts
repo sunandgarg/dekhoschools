@@ -1,11 +1,11 @@
 export const SITE_CONFIG = {
-  name: "DekhoCampus",
+  name: "DekhoSchools",
   domain: "dekhocampus.com",
   scheme: "https",
   supportEmail: "outreach@dekhocampus.com",
-  searchPath: "/colleges",
-  ogImagePath: "/og-image.jpg",
-  logoPath: "/logo.png",
+  searchPath: "/delhi/schools",
+  ogImagePath: "/favicon.png",
+  logoPath: "/favicon.png",
 } as const;
 
 export const SITE_URL = `${SITE_CONFIG.scheme}://${SITE_CONFIG.domain}`;

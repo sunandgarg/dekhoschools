@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { absoluteCanonical } from "@/lib/constant";
+import { absoluteCanonical, SITE_CONFIG } from "@/lib/constant";
 
 type SEOOptions = {
   title?: string;
@@ -24,7 +24,7 @@ export function useSEO({
 
   useEffect(() => {
     if (title) {
-      document.title = title.includes("DekhoCampus") ? title : `${title} | DekhoCampus`;
+      document.title = title.includes(SITE_CONFIG.name) ? title : `${title} | ${SITE_CONFIG.name}`;
     }
 
     const setNameMeta = (name: string, content?: string) => {
@@ -85,7 +85,7 @@ export function useSEO({
     }
 
     return () => {
-      document.title = "DekhoCampus - Find Your Dream College";
+      document.title = `${SITE_CONFIG.name} - Find and Compare Schools`;
     };
   }, [title, description, keywords, canonical, ogImage, ogType, jsonLdKey]);
 }

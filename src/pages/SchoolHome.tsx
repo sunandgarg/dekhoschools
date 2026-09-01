@@ -25,6 +25,7 @@ import { boards, getCity, getSchoolsForCity } from "@/data/schools";
 import { cityHomepageDiscovery, type FeaturedSchool } from "@/data/cityHomepageDiscovery";
 import familyHero from "@/assets/dekhoschools-family-hero.webp";
 import schoolCampus from "@/assets/dekhoschools-school-campus.webp";
+import { SEO } from "@/components/SEO";
 
 const schoolCategories = [
   { title: "Day School", description: "A familiar daily rhythm, close to home", icon: Building2, style: "bg-sky-50 text-sky-700" },
@@ -65,6 +66,7 @@ export default function SchoolHome() {
 
   return (
     <SchoolPage>
+      <SEO title={`School Admission in ${city.name} | DekhoSchools`} description={`Explore schools in ${city.name} by locality, board, format and published fees. Compare options and organise your admission shortlist.`} canonical={`/${city.slug}`} jsonLd={{ "@context": "https://schema.org", "@type": "CollectionPage", name: `Schools in ${city.name}`, description: `Explore schools in ${city.name} by locality, board, format and fees.`, url: `https://dekhocampus.com/${city.slug}` }} />
       <main>
         <section className="relative isolate overflow-hidden bg-[#f6f8fb]">
           <div className="absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(circle_at_15%_25%,rgba(237,93,43,.13),transparent_33%),radial-gradient(circle_at_80%_10%,rgba(30,64,175,.11),transparent_30%)]" />
@@ -168,7 +170,7 @@ export default function SchoolHome() {
         <section id="most-viewed-schools" className="scroll-mt-24 bg-white py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading eyebrow="A useful place to begin" title={`Schools parents are exploring in ${city.name}`} description="Use popularity as a starting point, then compare each school against your own priorities." action={<Link to={`${cityBase}/schools?sort=rating`} className="inline-flex items-center gap-1 text-sm font-extrabold text-[#d94e20]">See all schools <ArrowRight className="h-4 w-4" /></Link>} />
-            {discovery.mostViewedSchools.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{discovery.mostViewedSchools.slice(0, 4).map(school => <FeaturedSchoolCard key={school.slug} school={school} cityName={city.name} citySlug={city.slug} />)}</div> : <div className="mt-8 grid gap-6 lg:grid-cols-2">{fallbackMostViewedSchools.map(school => <SchoolCard key={school.slug} school={school} compact />)}</div>}
+            {city.directoryReady && discovery.mostViewedSchools.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{discovery.mostViewedSchools.slice(0, 4).map(school => <FeaturedSchoolCard key={school.slug} school={school} cityName={city.name} citySlug={city.slug} />)}</div> : fallbackMostViewedSchools.length ? <div className="mt-8 grid gap-6 lg:grid-cols-2">{fallbackMostViewedSchools.map(school => <SchoolCard key={school.slug} school={school} compact />)}</div> : <div className="mt-8 rounded-3xl border border-dashed bg-slate-50 p-10 text-center"><h3 className="text-xl font-black text-[#10243f]">Verified school profiles are being prepared</h3><p className="mt-2 text-slate-500">Locality and board guides are available now. School profiles will appear here as each area is completed.</p></div>}
           </div>
         </section>
 

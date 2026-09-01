@@ -1,5 +1,5 @@
 /** Production sitemap generator: public routes, live records and crawl-safe filter landings. */
-import { writeFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
 import { loadEnv } from "vite";
 import { buildCollegeHref, buildCourseHref, buildExamHref } from "../src/lib/entityUrls";
@@ -34,6 +34,7 @@ import {
 } from "../src/data/indianLocations";
 import { collegeApprovals, collegeNaacGrades } from "../src/data/colleges";
 import { SITE_URL } from "../src/lib/constant";
+import { cities } from "../src/data/schools";
 
 const fileEnv = loadEnv(process.env.NODE_ENV || "production", process.cwd(), "");
 const env = { ...fileEnv, ...process.env };
@@ -268,12 +269,34 @@ function decodeXml(value: string) {
 }
 
 const PUBLIC_ROUTE_ROOTS = [
+  "/schools", ...cities.map((city) => `/${city.slug}`),
   "/colleges", "/courses", "/exams", "/premium-programs", "/news", "/careers", "/jobs", "/vacancies",
   "/scholarships", "/study-material", "/college-study-material", "/resources", "/tools", "/cat-universe",
   "/compare", "/eligibility-checker", "/college-predictor", "/exam-calendar", "/exam-calendar-2026",
   "/lock-target", "/achieve-target", "/roadmap", "/dream-college-roadmap", "/about-us", "/about", "/landing",
   "/author", "/legal",
 ];
+
+function schoolEntries(): SitemapEntry[] {
+  const entries: SitemapEntry[] = cities.flatMap((city) => [
+    { path: `/${city.slug}`, changefreq: "weekly" as const, priority: city.directoryReady ? "0.9" : "0.58" },
+    { path: `/${city.slug}/schools`, changefreq: "daily" as const, priority: city.directoryReady ? "0.92" : "0.5" },
+    { path: `/${city.slug}/schools/compare`, changefreq: "weekly" as const, priority: city.directoryReady ? "0.68" : "0.4" },
+  ]);
+  for (const city of cities.filter(item => item.directoryReady)) {
+    try {
+      const records = JSON.parse(readFileSync(resolve("public/data/schools", `${city.slug}.json`), "utf8"));
+      for (const school of records) if (school?.slug) entries.push({
+        path: `/${city.slug}/school/${school.slug}`,
+        changefreq: "weekly",
+        priority: school.profilePath ? "0.78" : "0.62",
+      });
+    } catch (error) {
+      throw new Error(`Unable to build ${city.slug} school sitemap entries: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return entries;
+}
 
 function canonicalSeedPath(rawLocation: string) {
   try {
@@ -388,6 +411,7 @@ function writeSitemaps(entries: SitemapEntry[]) {
   }
   const all: SitemapEntry[] = [
     ...STATIC,
+    ...schoolEntries(),
     ...canonicalDetailEntries(colleges, buildCollegeHref, "0.88"),
     ...nestedDetailEntries(colleges, buildCollegeHref, COLLEGE_DETAIL_TABS, sitemapPriority("0.88", -0.12)),
     ...canonicalDetailEntries(courses, buildCourseHref, "0.85"),

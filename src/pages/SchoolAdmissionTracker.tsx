@@ -6,6 +6,7 @@ import { SchoolPage } from "@/components/schools/SchoolShell";
 import { getCity } from "@/data/schools";
 import { useSchoolDirectory } from "@/hooks/useSchoolDirectory";
 import { getShortlistedSchoolSlugs, schoolShortlistChangedEvent } from "@/utils/schoolShortlist";
+import { SEO } from "@/components/SEO";
 
 type SavedEnquiry = {
   school?: string;
@@ -18,7 +19,7 @@ type SavedEnquiry = {
 
 function readEnquiries(cityName: string): SavedEnquiry[] {
   try {
-    const value = JSON.parse(localStorage.getItem("dekhocampus_school_enquiries") || "[]");
+    const value = JSON.parse(localStorage.getItem("school_atlas_enquiries") || "[]");
     return Array.isArray(value) ? value.filter(item => item?.city === cityName) : [];
   } catch {
     return [];
@@ -47,7 +48,7 @@ export default function SchoolAdmissionTracker() {
     [schools, shortlistedSlugs],
   );
 
-  return <SchoolPage><main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+  return <SchoolPage><SEO title={`Admission Tracker for ${city.name} | DekhoSchools`} description="Your private on-device school shortlist and saved admission enquiries." canonical={`/${city.slug}/admission-tracker`} robots="noindex, nofollow, noarchive" /><main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
     <div className="rounded-3xl bg-[#10243f] px-6 py-9 text-white sm:px-10">
       <p className="text-sm font-extrabold uppercase tracking-widest text-orange-300">Your admission workspace</p>
       <h1 className="mt-2 text-3xl font-black sm:text-5xl">Admission tracker for {city.name}</h1>
